@@ -1,0 +1,13 @@
+details{margin-top:20px;border-top:1px solid var(--edge);padding-top:14px}
+summary{cursor:pointer;font-weight:600}
+.tile span{position:absolute;left:4%;top:4%;background:#041524de;color:white;border-radius:24%;padding:0 .28em;font-size:clamp(11px,calc(12vw / var(--n)),20px)}
+body[data-palette=Day]{--bg:#d8edf1;--panel:#f7ffff;--ink:#103447;--edge:#456475;color-scheme:light}
+body[data-palette=Aurora]{--bg:#1b1744;--panel:#292351;--edge:#afa4f6}
+body.high{--bg:black;--panel:black;--ink:white;--edge:white;--accent:yellow!important;color-scheme:dark}
+.high .tile span{background:black;color:white;font-size:clamp(13px,calc(16vw / var(--n)),26px)}
+.high .tile.legal{outline:3px solid yellow;outline-offset:-3px}
+.high .tile.hint{outline:4px dashed white}
+.high .primary{color:black}
+.tile.legal{box-shadow:inset 0 0 0 2px #ffe98b}
+.tile.hint{box-shadow:inset 0 0 0 6px #fd4883}
+#board.finished span{display:none}
