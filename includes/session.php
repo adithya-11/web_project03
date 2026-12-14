@@ -26,11 +26,32 @@ function checkForm() {
         exit('Refresh the page and try again.');
     }
 }
-function page($title) {
+// Shared page shell. Saved preferences are applied on the server so every page opens in the
+// player's palette, contrast and motion setting without a flash; the 3D backdrop is decoration only.
+function page($title,$variant='ambient') {
     global $csrf;
-    echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content="'.$csrf.'"><title>'.$title.' · Winter Workshop</title><link rel="stylesheet" href="css/base.css"><body><header><strong>❄ Winter Workshop</strong>';
+    $prefs=[];
     if (isset($_SESSION['uid'])) {
-        echo '<nav><a href="workshop.php">Play</a><a href="account.php">Account</a><form method="post" action="index.php"><input type="hidden" name="csrf" value="'.$csrf.'"><button name="action" value="logout">Sign out</button></form></nav>';
+        try { $prefs=json_decode((string)query('SELECT settings FROM preferences WHERE user_id=?',$_SESSION['uid'])->fetchColumn(),true)?:[]; }
+        catch (Throwable $e) { $prefs=[]; }
     }
-    echo '</header>';
+    $palette=in_array($prefs['palette']??'',['Day','Night','Aurora'],true)?$prefs['palette']:'';
+    $high=!empty($prefs['contrast']);
+    $motion=($prefs['motion']??true)?'on':'off';
+    echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        .'<meta name="csrf" content="'.$csrf.'"><meta name="color-scheme" content="dark light"><title>'.h($title).' · Winter Workshop</title>'
+        .'<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/winter.css">'
+        .'<body data-player="'.(int)($_SESSION['uid']??0).'" data-motion="'.$motion.'" data-scene="Snowfall"'.($palette?' data-palette="'.$palette.'"':'').($high?' class="high"':'').'>'
+        .'<script>if(!document.body.dataset.palette){const h=new Date().getHours();document.body.dataset.palette=h>=7&&h<18?"Day":"Night"}</script>'
+        .'<a class="skip" href="#content">Skip to content</a>'
+        .'<canvas id="winter3d" data-variant="'.h($variant).'" aria-hidden="true"></canvas><script type="module" src="js/winter3d.js"></script>'
+        .'<header class="site"><a class="brand" href="'.(isset($_SESSION['uid'])?'workshop.php':'index.php').'"><span aria-hidden="true">❄</span> Winter Workshop</a>';
+    if (isset($_SESSION['uid'])) {
+        $links=['workshop.php'=>'Play','story.php'=>'Story','progress.php'=>'Progress','leaderboard.php'=>'Rankings','social.php'=>'Friends','team.php'=>'Team','account.php'=>'Account'];
+        $here=basename($_SERVER['SCRIPT_NAME']);
+        echo '<nav aria-label="Main">';
+        foreach ($links as $href=>$label) echo '<a href="'.$href.'"'.($href===$here?' aria-current="page"':'').'>'.$label.'</a>';
+        echo '<form method="post" action="index.php"><input type="hidden" name="csrf" value="'.$csrf.'"><button name="action" value="logout">Sign out</button></form></nav>';
+    }
+    echo '</header><div id="content" tabindex="-1"></div>';
 }

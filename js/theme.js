@@ -102,7 +102,21 @@ window.theme=(()=>{
         return images[mode]=canvas.toDataURL()
     }
     const ids=['palette','accent','volume','contrast','motion','automatic']
-    let unlocked=false,audio,loop,beat=0,progress=0,previous={}
+    let unlocked=false,audio,loop,beat=0,progress=0,previous={},cascade=false
+    // Board tilt: a few degrees toward the mouse with a moving glare. Mouse only, motion only.
+    const board=get('board')
+    board.addEventListener('pointermove',e=>{
+        if(e.pointerType!=='mouse'||!motion())return
+        const r=board.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
+        board.style.transform='perspective(1100px) rotateX('+((.5-y)*2.4).toFixed(2)+'deg) rotateY('+((x-.5)*3).toFixed(2)+'deg)'
+        board.style.setProperty('--gx',x*100+'%')
+        board.style.setProperty('--gy',y*100+'%')
+        board.style.setProperty('--glare',1)
+    })
+    board.addEventListener('pointerleave',()=>{
+        board.style.transform=''
+        board.style.setProperty('--glare',0)
+    })
     const reduced=matchMedia('(prefers-reduced-motion: reduce)')
     const motion=()=>get('motion').checked&&!reduced.matches
     function apply(){
@@ -110,6 +124,7 @@ window.theme=(()=>{
         const day=new Date().getHours()>=7&&new Date().getHours()<18
         const palette=p==='Auto'?(unlocked&&get('automatic').checked?'Aurora':day?'Day':'Night'):p
         document.body.dataset.palette=palette
+        document.body.dataset.motion=motion()?'on':'off'
         document.body.classList.toggle('high',get('contrast').checked)
         const colors=palette==='Day'?['#805000','#006054','#98265a']:['#ffdc91','#84f7d4','#ffb2cd']
         document.body.style.setProperty('--accent',colors[get('accent').selectedIndex])
@@ -182,18 +197,21 @@ window.theme=(()=>{
             const grid=get('board')
             if(grid.dataset.scene!==mode){
                 grid.dataset.scene=mode
+                document.body.dataset.scene=mode
                 grid.style.setProperty('--picture','url('+scene(mode)+')')
             }
             button.style.backgroundImage='var(--picture)'
             button.style.backgroundSize=n*100+'% '+n*100+'%'
             button.style.backgroundPosition=(t-1)%n*100/(n-1)+'% '+Math.floor((t-1)/n)*100/(n-1)+'%'
         },
-        begin(){
+        // aurora: server-derived flag (previous eligible completion was clean). The visit-only
+        // practice copy has no server, so it falls back to this tab's session storage.
+        begin(aurora){
             previous={}
-            if(sessionStorage.getItem(key+'-aurora')){
-                unlocked=true
-                sessionStorage.removeItem(key+'-aurora')
-            }else unlocked=false
+            cascade=true
+            const local=sessionStorage.getItem(key+'-aurora')
+            sessionStorage.removeItem(key+'-aurora')
+            unlocked=typeof aurora==='boolean'?aurora:!!local
             apply()
         },
         progress(value){
@@ -205,6 +223,13 @@ window.theme=(()=>{
                 const t=b.dataset.tile
                 current[t]=[b.offsetLeft,b.offsetTop]
             }
+            if(cascade&&motion()){
+                // New board: tiles settle in a diagonal wave (capped so 10×10 stays quick).
+                const n=Math.sqrt(grid.children.length)
+                ;[...grid.children].forEach((b,i)=>b.animate([{opacity:0,transform:'translateY(-14px) scale(.82)'},{opacity:1,transform:'none'}],
+                    {duration:380,delay:Math.min(520,((i%n)+Math.floor(i/n))*(260/n)),easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))
+            }
+            cascade=false
             const changed=Object.keys(current).filter(t=>previous[t]&&String(previous[t])!==String(current[t]))
             if(motion()&&changed.length===2&&changed.includes('0')){
                 const t=changed.find(t=>t!=='0')
@@ -215,6 +240,7 @@ window.theme=(()=>{
         },
         celebrate(clean){
             if(clean)sessionStorage.setItem(key+'-aurora','1')
+            window.winter3d?.burst()
             if(motion())get('board').animate([{transform:'scale(1)'},{transform:'scale(1.035)'},{transform:'scale(1)'}],550)
             ;[523,659,784,1046].forEach((f,i)=>note(f,i*.13))
         }

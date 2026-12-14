@@ -1,0 +1,13 @@
+{
+  "description": "Shared move fixtures. tests/engine_test.php (PHP validateAndApplyMove) and tests/engine.test.mjs (JS applyMove) must agree on every case.",
+  "cases": [
+    {"name": "anchor: diagonal tile 12 rejected", "size": 4, "board": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,0,15], "tile": 12, "expect": null},
+    {"name": "anchor: tile 15 slides left and solves", "size": 4, "board": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,0,15], "tile": 15, "expect": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0]},
+    {"name": "anchor: tile 11 slides down", "size": 4, "board": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,0,15], "tile": 11, "expect": [1,2,3,4,5,6,7,8,9,10,0,12,13,14,11,15]},
+    {"name": "row wrap is not adjacent (3 at end of row 1, blank at start of row 2)", "size": 3, "board": [1,2,3,0,4,5,6,7,8], "tile": 3, "expect": null},
+    {"name": "blank is not a tile", "size": 3, "board": [1,2,3,4,0,5,6,7,8], "tile": 0, "expect": null},
+    {"name": "unknown tile rejected", "size": 3, "board": [1,2,3,4,0,5,6,7,8], "tile": 9, "expect": null},
+    {"name": "far tile in same row rejected (single slide only)", "size": 4, "board": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], "tile": 3, "expect": null},
+    {"name": "tile below blank moves up", "size": 3, "board": [1,0,2,3,4,5,6,7,8], "tile": 4, "expect": [1,4,2,3,0,5,6,7,8]}
+  ]
+}
