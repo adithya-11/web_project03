@@ -48,6 +48,7 @@ CREATE TABLE game_sessions (
  status ENUM('active','abandoned','completed') DEFAULT 'active',
  kind ENUM('practice','story','challenge','collab') NOT NULL DEFAULT 'practice',
  adaptive BOOLEAN NOT NULL DEFAULT FALSE,
+ chapter VARCHAR(16) NULL,
  reason VARCHAR(255) NULL,
  created_at DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),
  started_at DATETIME(3),
@@ -107,15 +108,19 @@ CREATE TABLE skill_history (
  FOREIGN KEY(user_id) REFERENCES users(id)
 );
 CREATE TABLE achievements (
- user_id BIGINT, badge VARCHAR(40), earned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
- PRIMARY KEY(user_id,badge), FOREIGN KEY(user_id) REFERENCES users(id)
+ user_id BIGINT NOT NULL, badge VARCHAR(40) NOT NULL, run_id BIGINT NULL,
+ earned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,badge), FOREIGN KEY(user_id) REFERENCES users(id),
+ FOREIGN KEY(run_id) REFERENCES game_sessions(id)
 );
 CREATE TABLE gifts (
- id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT, badge VARCHAR(40), private_gift BOOLEAN DEFAULT TRUE,
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL, badge VARCHAR(40) NOT NULL,
+ private_gift BOOLEAN NOT NULL DEFAULT TRUE,
  UNIQUE(user_id,badge), FOREIGN KEY(user_id,badge) REFERENCES achievements(user_id,badge)
 );
 CREATE TABLE gift_shares (
- gift_id BIGINT, recipient BIGINT, PRIMARY KEY(gift_id,recipient),
+ gift_id BIGINT NOT NULL, recipient BIGINT NOT NULL, shared_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(gift_id,recipient), INDEX(recipient),
  FOREIGN KEY(gift_id) REFERENCES gifts(id), FOREIGN KEY(recipient) REFERENCES users(id)
 );
 CREATE TABLE magic_ledger (
@@ -124,8 +129,12 @@ CREATE TABLE magic_ledger (
  FOREIGN KEY(run_id) REFERENCES game_sessions(id), FOREIGN KEY(user_id) REFERENCES users(id)
 );
 CREATE TABLE story_progress (
- user_id BIGINT PRIMARY KEY, chapter VARCHAR(40), branch VARCHAR(40),
- FOREIGN KEY(user_id) REFERENCES users(id)
+ user_id BIGINT PRIMARY KEY,
+ chapter ENUM('opener','choice','pass','depot','ending') NOT NULL DEFAULT 'opener',
+ branch ENUM('pass','depot') NULL,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id),
+ CHECK((chapter IN ('opener','choice') AND branch IS NULL) OR (chapter IN ('pass','depot','ending') AND branch IS NOT NULL))
 );
 CREATE TABLE friendships (
  sender BIGINT, recipient BIGINT, status VARCHAR(16), PRIMARY KEY(sender,recipient),

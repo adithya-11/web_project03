@@ -1,6 +1,7 @@
 <?php
 require 'includes/session.php';
 require 'includes/adaptive.php';
+require 'includes/gifts.php';
 if (!$uid) go('index.php');
 $modes=['Snowfall','Aurora','Gift Glow'];
 $f=[
@@ -30,6 +31,8 @@ try {
         $errRule[]=abs(weighted([$list[$i-1],$list[$i-2],$list[$i-3]])-$list[$i]);
         $errBase[]=abs(1.0-$list[$i]);
     }
+    $gifts=inventory($uid);
+    $balance=(int)query('SELECT COALESCE(SUM(amount),0) FROM magic_ledger WHERE user_id=?',$uid)->fetchColumn();
     $nextSize=$f['size']==='all'?4:$f['size'];
     $next=recommend($uid,$nextSize);
     $popularity=query("SELECT p.mode,COUNT(*) started,SUM(g.status='completed') completed FROM game_sessions g JOIN puzzles p ON p.id=g.puzzle_id
@@ -80,6 +83,16 @@ page('Progress');
 <h2 id="next-h">Next Adaptive pick · <?= $nextSize ?>×<?= $nextSize ?></h2>
 <p><strong><?= h($next['tier']) ?></strong><?= $next['estimate']!==null?' · estimate '.number_format($next['estimate'],3):'' ?> · sample <?= $next['sample'] ?> of 3</p>
 <p class="note"><?= h($next['reason']) ?> Rule: Three-Run Effort Estimate, pars <?= PAR_VERSION ?>. E = 0.5×time/par + 0.5×moves/par + 0.25×assists.</p>
+</section>
+
+<section class="card" aria-labelledby="gift-h">
+<h2 id="gift-h">Gift inventory <span class="pill"><?= count($gifts) ?> of <?= count(GIFTS) ?></span> <span class="pill">❄ <?= $balance ?> Snowflakes</span></h2>
+<div class="gifts">
+<?php $owned=array_column($gifts,null,'badge'); foreach (GIFTS as $badge=>[$icon,$name,$text]): $g=$owned[$badge]??null; ?>
+<div class="gift<?= $g?'':' locked' ?>"><span class="icon" aria-hidden="true"><?= $icon ?></span><h3><?= h($name) ?></h3><p class="note"><?= h($text) ?></p>
+<p class="note"><?= $g?'Earned '.h(substr($g['earnedAt'],0,10)).($g['run']?' · run '.$g['run']:'').' · '.($g['private']?'private':'shareable'):'Not earned yet' ?></p></div>
+<?php endforeach; ?>
+</div>
 </section>
 
 <section class="card" aria-labelledby="trend-h">

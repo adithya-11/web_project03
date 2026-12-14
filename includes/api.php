@@ -69,7 +69,7 @@ function serveGet(callable $handler) {
 }
 function snapshot($uid,$id) {
     ensure(is_int($id)&&$id>0);
-    $s=row("SELECT g.id,g.puzzle_id AS puzzleId,g.user_id AS owner,g.kind,g.adaptive,g.reason,g.board,g.revision,g.moves,g.status,g.hints,g.previews,g.spent,
+    $s=row("SELECT g.id,g.puzzle_id AS puzzleId,g.user_id AS owner,g.kind,g.chapter,g.adaptive,g.reason,g.board,g.revision,g.moves,g.status,g.hints,g.previews,g.spent,
         p.size,p.mode,p.difficulty AS tier,p.initial_board AS initial,
         COALESCE(TIMESTAMPDIFF(MICROSECOND,g.started_at,COALESCE(g.ended_at,NOW(3))) DIV 1000,0) AS ms
         FROM game_sessions g JOIN puzzles p ON p.id=g.puzzle_id WHERE g.id=? AND g.user_id=? FOR UPDATE",$id,$uid);

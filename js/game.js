@@ -15,6 +15,8 @@ function render(){
     const {board,size:n,mode,moves,status}=state
     const focus=grid.contains(document.activeElement)?document.activeElement.dataset.tile:null
     el('title').textContent=mode
+    const chapter={opener:'Story · Chapter 1',pass:'Story · Light the Pass',depot:'Story · Gift Depot'}[state.chapter]
+    el('kind').textContent='WINTER WORKSHOP / '+(state.kind==='story'?chapter:state.kind==='collab'?'Shared board':state.kind==='challenge'?'Friend challenge':'Practice').toUpperCase()
     el('moves').textContent=moves+(moves===1?' move':' moves')
     const progress=board.filter((t,i)=>t===i+1).length/(board.length-1)
     el('progress').textContent=Math.round(progress*100)+'% placed'
@@ -79,7 +81,13 @@ async function finish(s){
     add('p',s.moves+' moves · '+format(s.ms)+' · '+(s.hints+s.previews+s.spent?'assisted':'clean run'))
     for(const reward of s.rewards||[])add('p',reward.label,'reward '+reward.type)
     if(s.next)add('p','Next '+s.size+'×'+s.size+' difficulty: '+s.next.tier+'. '+s.next.reason,'next')
-    if(s.story)add('p',s.story,'story')
+    if(s.story){
+        const line=add('p',s.story+' ','story')
+        const link=document.createElement('a')
+        link.href='story.php'
+        link.textContent='Open the Story'
+        line.append(link)
+    }
     const save=add('p',s.kind==='collab'?'Collaborative runs are not ranked.':'Saving result…','save')
     if(s.kind==='collab')return
     const attempt=async()=>{

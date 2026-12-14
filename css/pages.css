@@ -19,3 +19,15 @@ tr.mine td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 ul.plain{list-style:none;padding:0;margin:0}
 ul.plain li{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--edge) 40%,transparent);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 ul.plain form{display:inline}
+.story .chapter{position:relative;overflow:hidden}
+.lead{font:400 clamp(18px,2vw,22px)/1.6 Georgia,serif;max-width:60ch}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0;flex-wrap:wrap;counter-reset:s}
+.steps li{flex:1;min-width:120px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);font-size:14px;opacity:.6;counter-increment:s}
+.steps li::before{content:counter(s) " · ";color:var(--accent)}
+.steps li.done{opacity:.85}
+.steps li.now{opacity:1;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:600}
+.choice{min-width:200px}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gift{padding:14px;border:1px solid var(--edge);border-radius:16px}
+.gift .icon{font-size:30px}
+.gift.locked{opacity:.45}

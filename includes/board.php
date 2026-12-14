@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="css/game.css">
 <main id="game">
 <section>
-<small>WINTER WORKSHOP &nbsp; / &nbsp; PRACTICE</small>
+<small id="kind">WINTER WORKSHOP &nbsp; / &nbsp; PRACTICE</small>
 <h1 id="title">Snowfall</h1>
 <div class="strip"><span id="clock">0:00</span><span id="moves">0 moves</span><span id="progress"></span></div>
 <div id="board" role="group" aria-label="Puzzle. Select an adjacent tile or use arrows to slide toward the blank."></div>

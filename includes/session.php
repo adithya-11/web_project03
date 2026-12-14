@@ -30,7 +30,7 @@ function page($title) {
     global $csrf;
     echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content="'.$csrf.'"><title>'.$title.' · Winter Workshop</title><link rel="stylesheet" href="css/base.css"><body data-player="'.(int)($_SESSION['uid']??0).'"><header><strong>❄ Winter Workshop</strong>';
     if (isset($_SESSION['uid'])) {
-        $links=['workshop.php'=>'Play','progress.php'=>'Progress','leaderboard.php'=>'Rankings','account.php'=>'Account'];
+        $links=['workshop.php'=>'Play','story.php'=>'Story','progress.php'=>'Progress','leaderboard.php'=>'Rankings','account.php'=>'Account'];
         $here=basename($_SERVER['SCRIPT_NAME']);
         echo '<nav aria-label="Main">';
         foreach ($links as $href=>$label) echo '<a href="'.$href.'"'.($href===$here?' aria-current="page"':'').'>'.$label.'</a>';
