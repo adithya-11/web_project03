@@ -1,0 +1,3 @@
+Codd application URL: https://codd.cs.gsu.edu/~anuni1/Project03_WinterWorkshop/
+GitHub repository URL: https://github.com/adithya-11/web_project03
+Presentation video URL: <paste the Unlisted YouTube or Drive link>

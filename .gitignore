@@ -1,0 +1,7 @@
+# Real credentials stay out of the repository
+*.ini
+!config.example.ini
+.env
+# Local scratch
+tests/output/
+.DS_Store
