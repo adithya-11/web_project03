@@ -3,7 +3,7 @@ require '../includes/api.php';
 require_once '../includes/adaptive.php';
 serve(function($uid,$input) {
     $type=$input['type']??'';
-    ensure(in_array($type,['resume','start','reset','abandon','check'],true));
+    ensure(in_array($type,['resume','start','reset','abandon','check','sync'],true));
     $id=$input['runId']??($_SESSION['run']??null);
     $old=$id?snapshot($uid,$id):null;
     if ($type==='check') {
@@ -11,12 +11,22 @@ serve(function($uid,$input) {
         $old['accepted']=(bool)row('SELECT revision FROM move_events WHERE run_id=? AND action_id=?',$id,$input['actionId']);
         return $old;
     }
+    // Shared boards: every member polls the authoritative snapshot.
+    if ($type==='sync') {
+        ensure($old!==null);
+        return $old;
+    }
     if ($type==='resume' && $old && $old['status']!=='abandoned') return $old;
     $existing=row('SELECT g.id FROM game_sessions g JOIN move_events e ON e.run_id=g.id WHERE g.user_id=? AND e.action_id=? AND e.revision=0',$uid,$input['actionId']);
     if ($existing) return snapshot($uid,(int)$existing['id']);
     if ($old && $type!=='resume') {
         currentRevision($old,$input);
-        if ($old['status']==='active') {
+        if ($old['kind']==='collab') {
+            // Leaving a shared board never ends it for the other player; only its owner may abandon it.
+            ensure($type!=='reset','Shared boards cannot be reset.');
+            if ($type==='abandon' && $old['owner']!==$uid) reject(403,'Only the board owner can end a shared board.');
+        }
+        if ($old['status']==='active' && ($old['kind']!=='collab' || $type==='abandon')) {
             query("UPDATE game_sessions SET status='abandoned',ended_at=NOW(3) WHERE id=?",$id);
             event($uid,'run_abandon',['run'=>$id,'moves'=>$old['moves'],'assists'=>$old['hints']+$old['previews']]);
         }

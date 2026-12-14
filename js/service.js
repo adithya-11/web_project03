@@ -14,7 +14,7 @@ window.service=(()=>{
     async function send(type,state,tile,config){
         const actionId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
         const body={actionId,type,tile,runId:state?.id,revision:state?.revision,...config}
-        const route=['start','resume','reset','abandon'].includes(type)?'runs':'actions'
+        const route=['start','resume','reset','abandon','sync'].includes(type)?'runs':'actions'
         try{
             return await request(route,body)
         }catch(e){

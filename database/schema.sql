@@ -137,16 +137,28 @@ CREATE TABLE story_progress (
  CHECK((chapter IN ('opener','choice') AND branch IS NULL) OR (chapter IN ('pass','depot','ending') AND branch IS NOT NULL))
 );
 CREATE TABLE friendships (
- sender BIGINT, recipient BIGINT, status VARCHAR(16), PRIMARY KEY(sender,recipient),
+ sender BIGINT NOT NULL, recipient BIGINT NOT NULL,
+ status ENUM('pending','accepted') NOT NULL DEFAULT 'pending',
+ pair_low BIGINT AS (LEAST(sender,recipient)) STORED,
+ pair_high BIGINT AS (GREATEST(sender,recipient)) STORED,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, responded_at TIMESTAMP NULL,
+ PRIMARY KEY(sender,recipient), UNIQUE(pair_low,pair_high), INDEX(recipient,status),
  FOREIGN KEY(sender) REFERENCES users(id), FOREIGN KEY(recipient) REFERENCES users(id),
  CHECK(sender<>recipient)
 );
 CREATE TABLE challenges (
- id BIGINT AUTO_INCREMENT PRIMARY KEY, sender BIGINT, recipient BIGINT, puzzle_id BIGINT,
- status VARCHAR(16), FOREIGN KEY(sender) REFERENCES users(id),
- FOREIGN KEY(recipient) REFERENCES users(id), FOREIGN KEY(puzzle_id) REFERENCES puzzles(id)
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, sender BIGINT NOT NULL, recipient BIGINT NOT NULL,
+ puzzle_id BIGINT NOT NULL, source_run BIGINT NOT NULL, run_id BIGINT NULL,
+ status ENUM('pending','accepted','declined') NOT NULL DEFAULT 'pending',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(sender,recipient,puzzle_id), INDEX(recipient,status),
+ FOREIGN KEY(sender) REFERENCES users(id), FOREIGN KEY(recipient) REFERENCES users(id),
+ FOREIGN KEY(puzzle_id) REFERENCES puzzles(id), FOREIGN KEY(source_run) REFERENCES game_sessions(id),
+ FOREIGN KEY(run_id) REFERENCES game_sessions(id),
+ CHECK(sender<>recipient)
 );
 CREATE TABLE collaboration_members (
- run_id BIGINT, user_id BIGINT, PRIMARY KEY(run_id,user_id),
+ run_id BIGINT NOT NULL, user_id BIGINT NOT NULL, joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(run_id,user_id), INDEX(user_id),
  FOREIGN KEY(run_id) REFERENCES game_sessions(id), FOREIGN KEY(user_id) REFERENCES users(id)
 );

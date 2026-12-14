@@ -211,6 +211,29 @@ grid.onpointerup=e=>{
     const step=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*state.size
     if(state.board.indexOf(t)+step===state.board.indexOf(0))act('slide',t)
 }
+// Shared boards: each client polls the authoritative snapshot. Moves still go through
+// POST /api/actions.php with an expected revision, so of two moves made from the same
+// revision the server accepts one and returns a 409 snapshot to the other.
+setInterval(async()=>{
+    if(!state||state.kind!=='collab'||busy||local||document.hidden)return
+    try{
+        const latest=await service.send('sync',state,0,config())
+        if(busy||!state||latest.id!==state.id)return
+        const before=state
+        el('connection').textContent='Shared with '+(latest.members||[]).slice(1).join(', ')+' · revision '+latest.revision+' · synced '+new Date().toLocaleTimeString()
+        if(latest.revision===before.revision)return
+        state=latest
+        startTime=performance.now()-state.ms
+        render()
+        if(before.status==='active'&&state.status==='completed'){
+            el('message').textContent='Scene restored together! '+state.moves+' moves in '+format(state.ms)
+            theme?.celebrate(false)
+            finish(state)
+        }else el('message').textContent='Partner moved · revision '+state.revision
+    }catch{
+        el('connection').textContent='Shared board: sync paused, retrying…'
+    }
+},1500)
 el('shuffle').onclick=()=>act('start')
 el('reset').onclick=()=>act('reset')
 for(const id of ['mode','tier','size'])el(id).onchange=()=>act('start')

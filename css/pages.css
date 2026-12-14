@@ -31,3 +31,6 @@ ul.plain form{display:inline}
 .gift{padding:14px;border:1px solid var(--edge);border-radius:16px}
 .gift .icon{font-size:30px}
 .gift.locked{opacity:.45}
+.friend{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
+.friend h3{margin:.2em 0}
+.friend h4{margin:14px 0 4px;font-size:15px;color:var(--accent)}

@@ -49,6 +49,8 @@ function serve(callable $handler) {
     } catch (JsonException $e) {
         reject(400,'Invalid JSON.');
     } catch (PDOException $e) {
+        // 23000 = a unique or foreign-key constraint refused the write (for example two racing duplicates).
+        if ($e->getCode()==='23000') reject(409,'That was already recorded.');
         reject(503,'Database unavailable.');
     } catch (Throwable $e) {
         reject(500,'Unable to process request.');
@@ -72,11 +74,16 @@ function snapshot($uid,$id) {
     $s=row("SELECT g.id,g.puzzle_id AS puzzleId,g.user_id AS owner,g.kind,g.chapter,g.adaptive,g.reason,g.board,g.revision,g.moves,g.status,g.hints,g.previews,g.spent,
         p.size,p.mode,p.difficulty AS tier,p.initial_board AS initial,
         COALESCE(TIMESTAMPDIFF(MICROSECOND,g.started_at,COALESCE(g.ended_at,NOW(3))) DIV 1000,0) AS ms
-        FROM game_sessions g JOIN puzzles p ON p.id=g.puzzle_id WHERE g.id=? AND g.user_id=? FOR UPDATE",$id,$uid);
+        FROM game_sessions g JOIN puzzles p ON p.id=g.puzzle_id
+        WHERE g.id=? AND (g.user_id=? OR EXISTS(SELECT 1 FROM collaboration_members m WHERE m.run_id=g.id AND m.user_id=?)) FOR UPDATE",$id,$uid,$uid);
     if (!$s) reject(403,'Run unavailable.');
     foreach (['board','initial'] as $k) $s[$k]=json_decode($s[$k],true);
     foreach (['id','puzzleId','owner','size','revision','moves','hints','previews','spent','ms'] as $k) $s[$k]=(int)$s[$k];
     $s['adaptive']=(bool)$s['adaptive'];
+    if ($s['kind']==='collab') {
+        $s['members']=array_column(query('SELECT p.display_name FROM collaboration_members m JOIN profiles p USING(user_id)
+            WHERE m.run_id=? ORDER BY m.user_id=? DESC,m.joined_at',$id,$uid)->fetchAll(),'display_name');
+    }
     if (function_exists('limits')) $s+=limits($s,$uid);
     return $s;
 }
