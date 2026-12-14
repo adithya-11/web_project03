@@ -145,7 +145,7 @@ async function act(type,tile=0){
             el('results').replaceChildren()
             clearTimeout(previewTimer)
             preview=false
-            theme?.begin()
+            theme?.begin(local?undefined:state.aurora)
         }
         startTime=performance.now()-state.ms
         el('message').textContent=local?'Practice only': 'Saved · Revision '+state.revision

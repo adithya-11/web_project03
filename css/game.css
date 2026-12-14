@@ -15,3 +15,4 @@
 .results .reward{font-weight:600}
 .results button{margin-left:6px;padding:4px 10px}
 .reason:not(:empty){font-size:14px;line-height:1.45;padding:10px 12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:0 10px 10px 0}
+.tile:disabled{opacity:1;cursor:default}

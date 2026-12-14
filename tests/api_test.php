@@ -61,6 +61,13 @@ $status=query('SELECT status FROM game_sessions WHERE id=?',$four['id'])->fetchC
 check('reset abandons the attempt and restores the starting board with zero moves',
     $code===200&&$r['data']['board']===$four['initial']&&$r['data']['moves']===0&&$status==='abandoned',json_encode($r));
 
+// Hub-style route names behave like api/scores.php
+[$code,$r]=$b->get('scores_list',['mode'=>'Snowfall','size'=>3,'tier'=>'Easy','assisted'=>0]);
+check('GET api/scores_list.php alias lists the same run',$code===200&&in_array($run['id'],array_column($r['data']['entries'],'runId'),true));
+[$code,$r]=$a->api('scores_save',['runId'=>$run['id']]);
+check('POST api/scores_save.php alias returns the stored result',$code===200&&$r['data']===$first['data']);
+[$code]=$a->raw('GET','api/scores_save.php');
+check('GET on the save alias is rejected (405)',$code===405,"$code");
 if (is_file(__DIR__.'/api_more.php')) require __DIR__.'/api_more.php';
 echo "\n$passed passed, $failed failed\n";
 exit($failed?1:0);

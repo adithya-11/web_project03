@@ -34,3 +34,5 @@ ul.plain form{display:inline}
 .friend{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
 .friend h3{margin:.2em 0}
 .friend h4{margin:14px 0 4px;font-size:15px;color:var(--accent)}
+.grid2>.card{min-width:0;overflow-x:auto}
+.grid2 th,.grid2 td{padding:8px 9px;font-size:14px}

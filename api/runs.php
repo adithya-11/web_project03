@@ -1,6 +1,13 @@
 <?php
 require '../includes/api.php';
 require_once '../includes/adaptive.php';
+// Advanced themes: a clean finish on the player's previous eligible run unlocks the Aurora palette
+// for the next one. Derived from stored runs, so it survives reloads and other devices.
+function auroraUnlocked(int $uid,int $run): bool {
+    $last=row("SELECT g.hints+g.previews+g.spent AS assists FROM game_sessions g
+        WHERE g.user_id=? AND g.id<? AND g.status='completed' AND g.kind<>'collab' ORDER BY g.ended_at DESC,g.id DESC LIMIT 1",$uid,$run);
+    return $last && (int)$last['assists']===0;
+}
 serve(function($uid,$input) {
     $type=$input['type']??'';
     ensure(in_array($type,['resume','start','reset','abandon','check','sync'],true));
@@ -16,7 +23,7 @@ serve(function($uid,$input) {
         ensure($old!==null);
         return $old;
     }
-    if ($type==='resume' && $old && $old['status']!=='abandoned') return $old;
+    if ($type==='resume' && $old && $old['status']!=='abandoned') return $old+['aurora'=>auroraUnlocked($uid,$old['id'])];
     $existing=row('SELECT g.id FROM game_sessions g JOIN move_events e ON e.run_id=g.id WHERE g.user_id=? AND e.action_id=? AND e.revision=0',$uid,$input['actionId']);
     if ($existing) return snapshot($uid,(int)$existing['id']);
     if ($old && $type!=='resume') {
@@ -68,5 +75,5 @@ serve(function($uid,$input) {
     query('INSERT INTO move_events(run_id,action_id,revision,action,user_id) VALUES(?,?,0,?,?)',$run,$input['actionId'],$type,$uid);
     $s=snapshot($uid,$run);
     event($uid,'run_start',['run'=>$run,'type'=>$type,'mode'=>$s['mode'],'size'=>$s['size'],'tier'=>$s['tier']]);
-    return $s;
+    return $s+['aurora'=>auroraUnlocked($uid,$run)];
 });
