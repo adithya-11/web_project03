@@ -1,7 +1,7 @@
 /* Winter Workshop visual layer: 3D backdrop, glass surfaces and motion.
    Every animation here is switched off by the Animations toggle (body[data-motion=off])
    and by prefers-reduced-motion. High contrast removes decoration entirely. */
-:root{--glass:color-mix(in srgb,var(--panel) 74%,transparent);--glow:color-mix(in srgb,var(--accent) 55%,transparent);--ease:cubic-bezier(.2,.8,.2,1)}
+body{--glass:color-mix(in srgb,var(--panel) 86%,transparent);--glow:color-mix(in srgb,var(--accent) 55%,transparent);--ease:cubic-bezier(.2,.8,.2,1)}
 body{background:radial-gradient(120% 80% at 50% 0%,#1d4f7a 0%,#0b2240 45%,#050d1c 100%) fixed}
 body[data-palette=Day]{background:linear-gradient(#e9f5fb,#cfe4ee) fixed}
 body[data-palette=Aurora]{background:radial-gradient(120% 80% at 50% 0%,#1a4a52,#151236 55%,#07081a) fixed}
@@ -80,3 +80,9 @@ body[data-motion=off] .reveal{opacity:1;transform:none}
   .scroll-hint{display:none}
   header.site{position:static}
 }
+/* Palette variables on every page (the game page's theme.css repeats them; values must match) */
+body[data-palette=Day]{--bg:#d8edf1;--panel:#f7ffff;--ink:#103447;--edge:#456475;color-scheme:light}
+body[data-palette=Aurora]{--bg:#1b1744;--panel:#292351;--edge:#afa4f6}
+body.high{--bg:black;--panel:black;--ink:white;--edge:white;--accent:yellow!important;color-scheme:dark}
+body[data-palette=Day]:not(.high) .primary{color:#fff}
+body.high .primary{color:#000}

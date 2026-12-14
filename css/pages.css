@@ -1,4 +1,5 @@
-.page{max-width:1080px;margin:3vh auto 8vh;padding:0 4%;display:grid;gap:22px}
+.page{max-width:1080px;margin:3vh auto 8vh;padding:0 4%;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.page>*{min-width:0}
 .intro p{max-width:62ch;opacity:.85}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;padding-block:10px}
 .scroll{overflow-x:auto}
@@ -36,3 +37,6 @@ ul.plain form{display:inline}
 .friend h4{margin:14px 0 4px;font-size:15px;color:var(--accent)}
 .grid2>.card{min-width:0;overflow-x:auto}
 .grid2 th,.grid2 td{padding:8px 9px;font-size:14px}
+/* Accessibility: high contrast keeps every label at full strength */
+body.high .gift.locked,body.high .note,body.high .intro p,body.high .metric span{opacity:1}
+body.high .gift.locked{border-style:dashed}

@@ -49,7 +49,7 @@ function recommend(int $uid,int $size): array {
     $estimate=weighted(array_map(fn($r)=>(float)$r['effort'],$rows));
     [$tier,$why]=decide($rows[0]['difficulty'],$estimate);
     return ['tier'=>$tier,'estimate'=>round($estimate,3),'sample'=>3,'inputs'=>$inputs,
-        'reason'=>sprintf('Efforts %s (oldest→newest, weights 1·2·3) give %.3f after a %s run: %s.',
+        'reason'=>sprintf('Efforts %s (oldest→newest, weights 1·2·3) give %.3f after the last %s run: %s.',
             implode(', ',array_map(fn($r)=>number_format((float)$r['effort'],2),array_reverse($rows))),$estimate,$rows[0]['difficulty'],$why)];
 }
 // Called once, inside the completion transaction, for eligible runs only.

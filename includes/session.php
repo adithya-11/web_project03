@@ -42,7 +42,9 @@ function page($title,$variant='ambient') {
         .'<meta name="csrf" content="'.$csrf.'"><meta name="color-scheme" content="dark light"><title>'.h($title).' · Winter Workshop</title>'
         .'<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/winter.css">'
         .'<body data-player="'.(int)($_SESSION['uid']??0).'" data-motion="'.$motion.'" data-scene="Snowfall"'.($palette?' data-palette="'.$palette.'"':'').($high?' class="high"':'').'>'
-        .'<script>if(!document.body.dataset.palette){const h=new Date().getHours();document.body.dataset.palette=h>=7&&h<18?"Day":"Night"}</script>'
+        .'<script>(()=>{const b=document.body;if(!b.dataset.palette){const h=new Date().getHours();b.dataset.palette=h>=7&&h<18?"Day":"Night"}'
+        .'const i=['.json_encode(array_search($prefs['accent']??'Gold',['Gold','Mint','Rose'],true)?:0).'][0];'
+        .'b.style.setProperty("--accent",(b.dataset.palette==="Day"?["#805000","#006054","#98265a"]:["#ffdc91","#84f7d4","#ffb2cd"])[i])})()</script>'
         .'<a class="skip" href="#content">Skip to content</a>'
         .'<canvas id="winter3d" data-variant="'.h($variant).'" aria-hidden="true"></canvas><script type="module" src="js/winter3d.js"></script>'
         .'<header class="site"><a class="brand" href="'.(isset($_SESSION['uid'])?'workshop.php':'index.php').'"><span aria-hidden="true">❄</span> Winter Workshop</a>';

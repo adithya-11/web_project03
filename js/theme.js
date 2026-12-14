@@ -240,7 +240,7 @@ window.theme=(()=>{
         },
         celebrate(clean){
             if(clean)sessionStorage.setItem(key+'-aurora','1')
-            window.winter3d?.burst()
+            window.winterScene?.burst()
             if(motion())get('board').animate([{transform:'scale(1)'},{transform:'scale(1.035)'},{transform:'scale(1)'}],550)
             ;[523,659,784,1046].forEach((f,i)=>note(f,i*.13))
         }

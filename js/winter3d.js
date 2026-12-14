@@ -281,7 +281,7 @@ function start(){
 }
 
 try{
-    if(canvas)window.winter3d=start()
+    if(canvas)window.winterScene=start()
 }catch(e){
     // No WebGL (old device, disabled GPU): keep the CSS gradient backdrop.
     document.body.classList.add('no-webgl')

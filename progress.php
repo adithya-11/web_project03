@@ -114,7 +114,7 @@ page('Progress');
 </svg>
 <p class="note">Effort per completion, oldest to newest (n=<?= count($pts) ?>). Dashed line = par (1.00); shaded band = keep-tier range <?= LOWER ?>–<?= UPPER ?>. Lower is stronger.</p>
 <?php endif; ?>
-<div class="scroll"><table><caption class="sr">Recorded completions and the recommendation each produced</caption>
+<div class="scroll" tabindex="0" role="region" aria-label="Recorded completions table"><table><caption class="sr">Recorded completions and the recommendation each produced</caption>
 <thead><tr><th scope="col">When</th><th scope="col">Run</th><th scope="col">Played</th><th scope="col">Effort</th><th scope="col">Estimate</th><th scope="col">Next</th><th scope="col">Reason</th></tr></thead><tbody>
 <?php foreach (array_reverse(array_slice($skill,-12)) as $r): ?>
 <tr><td><?= h(substr($r['created_at'],0,16)) ?></td><td><?= (int)$r['run_id'] ?></td><td><?= h($r['mode'].' '.$r['size'].'×'.$r['size'].' '.$r['difficulty']) ?></td><td><?= number_format($r['effort'],3) ?></td><td><?= $r['estimate']===null?'—':number_format($r['estimate'],3) ?></td><td><?= h($r['recommendation']) ?></td><td class="note"><?= h($r['reason']) ?></td></tr>
@@ -123,7 +123,7 @@ page('Progress');
 </section>
 
 <div class="grid2">
-<section class="card" aria-labelledby="pred-h">
+<section class="card" aria-labelledby="pred-h" tabindex="0">
 <h2 id="pred-h">Prediction check</h2>
 <p>Each of your completions after the third in a size is predicted from the three before it, then compared with what happened.</p>
 <table><thead><tr><th scope="col">Predictor</th><th scope="col">Mean abs. error</th></tr></thead><tbody>
@@ -131,21 +131,21 @@ page('Progress');
 <tr><td>Constant Normal (E = 1.00)</td><td><?= mae($errBase) ?></td></tr></tbody></table>
 <p class="note">Held-out predictions: n=<?= count($errRule) ?>. Small samples and assisted runs limit what this shows.</p>
 </section>
-<section class="card" aria-labelledby="pop-h">
+<section class="card" aria-labelledby="pop-h" tabindex="0">
 <h2 id="pop-h">Scene popularity</h2>
 <table><thead><tr><th scope="col">Scene</th><th scope="col">Started</th><th scope="col">Completed</th></tr></thead><tbody>
 <?php foreach ($popularity as $p): ?><tr><td><?= h($p['mode']) ?></td><td><?= (int)$p['started'] ?></td><td><?= (int)$p['completed'] ?></td></tr><?php endforeach; if (!$popularity) echo '<tr><td colspan="3">No runs in the last 30 days.</td></tr>'; ?>
 </tbody></table>
 <p class="note">All players, runs started in the last 30 days (includes collaborative boards).</p>
 </section>
-<section class="card" aria-labelledby="sys-h">
+<section class="card" aria-labelledby="sys-h" tabindex="0">
 <h2 id="sys-h">System performance</h2>
 <table><thead><tr><th scope="col">Endpoint</th><th scope="col">Requests</th><th scope="col">Median ms</th><th scope="col">p95 ms</th></tr></thead><tbody>
 <?php ksort($api); foreach ($api as $route=>$v): ?><tr><td><?= h($route) ?></td><td><?= count($v) ?></td><td><?= number_format(pct($v,.5),1) ?></td><td><?= number_format(pct($v,.95),1) ?></td></tr><?php endforeach; if (!$api) echo '<tr><td colspan="4">No requests recorded yet.</td></tr>'; ?>
 </tbody></table>
 <p class="note">Server time inside PHP, last 7 days, all players (latest 5,000 requests).</p>
 </section>
-<section class="card" aria-labelledby="hint-h">
+<section class="card" aria-labelledby="hint-h" tabindex="0">
 <h2 id="hint-h">Hint search outcomes</h2>
 <table><thead><tr><th scope="col">Outcome</th><th scope="col">Count</th><th scope="col">Median ms</th></tr></thead><tbody>
 <?php foreach ($hints as $label=>$v): ?><tr><td><?= h($label) ?></td><td><?= count($v) ?></td><td><?= number_format(pct(array_column($v,'ms'),.5),0) ?></td></tr><?php endforeach; if (!$hints) echo '<tr><td colspan="3">No hints requested yet.</td></tr>'; ?>

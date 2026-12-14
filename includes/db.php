@@ -22,6 +22,10 @@ if (!class_exists('PDOException')) {
 function db() {
     static $connection;
     if (!$connection) {
+        // Application-scoped outage drill (rubric F1): set PUZZLE_SIMULATE_OUTAGE = "1" in this app's
+        // settings to make every database call fail as if MySQL were unreachable. Shared Codd services
+        // are never touched; set it back to "0" to recover.
+        if (setting('PUZZLE_SIMULATE_OUTAGE')==='1') throw new PDOException('Simulated database outage (PUZZLE_SIMULATE_OUTAGE=1).');
         $host=setting('PUZZLE_DB_HOST');
         $port=(int)(setting('PUZZLE_DB_PORT')?:3306);
         $name=setting('PUZZLE_DB_NAME');

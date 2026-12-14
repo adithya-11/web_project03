@@ -28,4 +28,10 @@ Each entry: problem, alternatives, failed attempts, fix, evidence, assistance. M
 
 **Hub route names.** The guide's verification steps use `api/scores_list.php` and `api/scores_save.php`. Added both as thin aliases of `api/scores.php` with tests, so either set of instructions works.
 
+**Completion not saved without WebGL (found by the screen recording).** `window.winter3d` also names the `<canvas id="winter3d">` element, so when WebGL was unavailable `celebrate()` called a method on the canvas, threw, and `finish()` never saved the run. Renamed the module global to `window.winterScene`; verified in a browser with WebGL disabled that the run saves and ranks.
+
+**Day palette unreadable (found in the final audit).** `--glass` was computed once at `:root` from the night panel colour, so the Day settings panel stayed dark under dark text, and pages other than the game never received the palette variables. Moved the variables to `body`, applied palette, accent and contrast on every page from saved preferences.
+
+**Phone overflow and accessibility audit.** An axe-core scan of every page in Night, Day and High contrast at 1440 px and 390 px found: wide tables stretching the page grid on phones (fixed with `minmax(0,1fr)`), scrollable table regions keyboard users could not reach (now focusable regions), and dimmed labels in high contrast (now full strength). Re-scan: zero violations, no failed requests, no PHP warnings. Also tested a live database outage: the game switches to the labelled practice copy and Progress reports that nothing changed.
+
 Assistance: Claude (Anthropic) drafted code, tests and this entry during the session; the team must run the suites on Codd and confirm each item before submitting.

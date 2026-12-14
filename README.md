@@ -66,7 +66,8 @@ finish ─► POST api/scores.php {runId} ─► leaderboard_results ─► GET 
    mysql -h "$PUZZLE_DB_HOST" -u "$PUZZLE_DB_USER" -p "$PUZZLE_DB_NAME" -e "SHOW TABLES;"
    ```
 4. Open the Codd URL, create an account and play.
-5. Optional, for the recorded defense only: put `PUZZLE_ALLOW_FIXTURES=1` in the environment (or the ini file) to allow the exact 4×4 anchor board. Remove it afterwards.
+5. Outage drill (rubric F1): set `PUZZLE_SIMULATE_OUTAGE = "1"` in `~/winter_workshop.ini` (or the environment). Every database call for this app fails as if MySQL were unreachable: sign-in reports the service as unavailable and the game switches to a labelled visit-only practice copy with no saves. Set it back to `"0"` and reload to recover. Shared Codd services are never stopped.
+6. Optional, for the recorded defense only: put `PUZZLE_ALLOW_FIXTURES=1` in the environment (or the ini file) to allow the exact 4×4 anchor board. Remove it afterwards.
 
 Database driver: Codd guarantees `mysqli`; the app uses `pdo_mysql` when it is installed and otherwise falls back to `mysqli` automatically (same interface, same error codes). Force one with `PUZZLE_DB_DRIVER=pdo` or `mysqli`. The full test suite passes on both.
 

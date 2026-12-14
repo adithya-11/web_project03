@@ -15,7 +15,7 @@ page('Rankings');
 </form>
 <section class="card">
 <p id="status" role="status" aria-live="polite">Loading rankings…</p>
-<div class="scroll"><table id="ranks"><caption class="sr">Leaderboard for the selected filters</caption>
+<div class="scroll" tabindex="0" role="region" aria-label="Rankings table"><table id="ranks"><caption class="sr">Leaderboard for the selected filters</caption>
 <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Variant</th><th scope="col">Moves</th><th scope="col">Time</th><th scope="col">Date</th></tr></thead>
 <tbody></tbody></table></div>
 </section>

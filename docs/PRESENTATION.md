@@ -6,23 +6,23 @@ Code walkthrough: VS Code screen share through JavaScript, HTML, CSS, PHP and `d
 
 Fill in the timestamp column after recording. Speakers follow the proposal (§6.1). Graduate depth: compare alternatives, show measurements, name limits.
 
-| # | Topic | Speaker | Evidence to show live | Timestamp |
-|---|---|---|---|---|
-| Q1 | Puzzle invariants & algorithm behavior | Aishwarya | Anchor board in `tests/fixtures/moves.json`; `applyMove()` (js/engine.js) vs `validateAndApplyMove()` (includes/puzzle.php); `node tests/engine.test.mjs` + `php tests/engine_test.php`; A* cutoff → labelled greedy hint on 10×10 | |
-| Q2 | From user action to API result | Adithya | Network tab: click tile → `POST api/actions.php` body/response; repeat the same `actionId` → stored snapshot; `api_test.php` stale-revision 409 | |
-| Q3 | State ownership & Codd MySQL | Adithya | `SELECT … FROM game_sessions WHERE id=…` in the Codd CLI before/after a move; transaction in `includes/db.php transaction()`; `EXPLAIN` on the ranking query (index on mode,size,difficulty,assisted,moves,…) | |
-| Q4 | Validation, trust & failure cases | Adithya | Edit a request in DevTools (bad tile, other user's run, no CSRF) → 422/403/403, row unchanged; client score fields ignored by `api/scores.php` | |
-| Q5 | Semantics, keyboard use & feedback | Nirupam | Keyboard-only play with arrows, visible focus after a slide, `role=status` messages, labelled tiles; screen-reader announcement of completion | |
-| Q6 | Responsive themes & motion | Nirupam | 390 px and 1440 px for all 5 sizes; Animations toggle stops 3D/tilt/cascade; reduced-motion; high contrast hides decoration | |
-| Q7 | Requirements, risk & sprint decisions | Nirupam | GitHub Project board, issue → acceptance check → PR; why collaboration uses polling (risk §6.1) | |
-| Q8 | Git history & regression evidence | Nirupam | The 5 feature commits; `--inject-bug` failing run vs passing run of `tests/adaptive_test.php` | |
-| Q9 | Ownership, collaboration & learning | Adithya | Who owned which commit/PR; one review comment that changed code (e.g. 23000 → 409 mapping) | |
-| Q10 | Boundaries & design alternatives | Aishwarya | Server-authoritative runs vs client-trusted scores; completion transaction boundary in `includes/complete.php` | |
-| Q11 | Reproducibility, deployment & next steps | Nirupam | README setup on a fresh Codd folder, `bash tests/run_all.sh` output at the submitted commit, known limitations | |
-| D1 | Full feature trace | Aishwarya | Anchor: tile 12 rejected, tile 15 → `actions.php` revision 1 → `skill_history`, `magic_ledger` rows → `POST scores.php` → `GET scores.php` after reload → rankings page | |
-| D2 | Bug discovery & fix | Nirupam | Abandoned-run regression: `php tests/adaptive_test.php --inject-bug` (FAIL, 0.399) vs default (PASS, 0.567 → Hard); `recentEfforts()` WHERE clause; journal entry | |
-| D3 | Architecture trade-off | Aishwarya | `php tests/evaluate.php`: segment vs single-slide shuffle table; Three-Run estimate MAE vs constant Normal on the team's pilot runs | |
-| D4 | Data integrity scenario | Adithya | Shared board: two moves at revision 0 → one 200, one 409 + snapshot, one `move_events` row at revision 1 (`tests/social_test.php`); replayed completion adds no Snowflake | |
-| D5 | Fragile area & refactor | Nirupam | `js/game.js act()` mixes network, fallback and rendering. Plan: extract a run-controller module, keep `tests/` green each step, roll back by reverting one commit; success = same test output + no behavior change on the anchor trace | |
+| # | Topic | Speaker | Course level | Source / artifact | Evidence to show live | Timestamp |
+|---|---|---|---|---|---|---|
+| Q1 | Puzzle invariants & algorithm behavior | Aishwarya | Graduate (CSC 6370) | `js/engine.js applyMove · includes/puzzle.php validateAndApplyMove · tests/fixtures/moves.json` | Anchor board: tile 12 rejected, tile 15 solves; 10×10 hint hits the A* cutoff and is labelled greedy | |
+| Q2 | From user action to API result | Adithya | Graduate (CSC 6370) | `js/game.js act · js/service.js send · api/actions.php` | DevTools: payload and response; same actionId replayed returns the stored snapshot | |
+| Q3 | State ownership & Codd MySQL | Adithya | Graduate (CSC 6370) | `database/schema.sql · includes/db.php transaction · includes/complete.php` | Codd CLI SELECT before/after a move; EXPLAIN on the ranking query | |
+| Q4 | Validation, trust & failure cases | Adithya | Graduate (CSC 6370) | `includes/api.php serve/snapshot/currentRevision` | Tampered tile → 422, row unchanged; client check vs server check | |
+| Q5 | Semantics, keyboard use & feedback | Nirupam | Graduate (CSC 6370) | `includes/board.php · js/game.js onkeydown · role=status regions` | Keyboard-only move, focus after slide, live status message | |
+| Q6 | Responsive themes & motion | Nirupam | Graduate (CSC 6370) | `css/winter.css · css/pages.css · js/theme.js` | 390 vs 1440 px; Day/Night/High contrast; Animations toggle; the phone-overflow fix from the audit | |
+| Q7 | Requirements, risk & sprint decisions | Nirupam | Graduate (CSC 6370) | `GitHub issues/PR · docs/EVIDENCE.md` | Requirement → acceptance check → commit → review | |
+| Q8 | Git history & regression evidence | Nirupam | Graduate (CSC 6370) | `tests/adaptive_test.php · git log` | --inject-bug fails (0.399), default passes (0.567) | |
+| Q9 | Ownership, collaboration & learning | Adithya | Graduate (CSC 6370) | `PR review comments · docs/JOURNAL.md` | A review comment that changed code; handoff between members | |
+| Q10 | Boundaries & design alternatives | Aishwarya | Graduate (CSC 6370) | `includes/complete.php · api/scores.php` | Server-authoritative runs vs client-reported scores; accepted cost | |
+| Q11 | Reproducibility, deployment & next steps | Nirupam | Graduate (CSC 6370) | `README setup · tests/run_all.sh · config.example.ini` | Fresh Codd setup, run_all.sh output, PUZZLE_SIMULATE_OUTAGE drill and recovery | |
+| D1 | Full feature trace | Aishwarya | Graduate (CSC 6370) | `index → js/game.js → api/actions.php → MySQL → api/scores.php → leaderboard.php` | Anchor tile 15: rev 1, skill + magic rows, saved rank after reload | |
+| D2 | Bug discovery & fix | Nirupam | Graduate (CSC 6370) | `includes/adaptive.php recentEfforts · js/winter3d.js window.winterScene` | Abandoned-run query (fail/pass pair) and the no-WebGL save bug, with commits | |
+| D3 | Architecture trade-off | Aishwarya | Graduate (CSC 6370) | `tests/evaluate.php` | Segment vs single-slide shuffles table; rule MAE vs constant Normal | |
+| D4 | Data integrity scenario | Adithya | Graduate (CSC 6370) | `tests/social_test.php · api/runs.php · magic_ledger keys` | Two moves at one revision → 200 + 409; replayed completion adds nothing | |
+| D5 | Fragile area & refactor | Nirupam | Graduate (CSC 6370) | `js/game.js act()` | Ordered plan to extract a run controller; regression = same test output and anchor trace | |
 
-Before recording: set `PUZZLE_ALLOW_FIXTURES=1` for the anchor demo, play three real 4×4 runs per person for the pilot data, and remove the flag afterwards. Hide credentials (never open the ini file on screen).
+Before recording: set `PUZZLE_ALLOW_FIXTURES=1` for the anchor demo. For F1, set `PUZZLE_SIMULATE_OUTAGE = "1"` in `~/winter_workshop.ini`, reload to show the practice copy, then set it back to `"0"` and show a save working again (never stop Codd services). Also play three real 4×4 runs per person for the pilot data, and remove the flag afterwards. Hide credentials (never open the ini file on screen).
