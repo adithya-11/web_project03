@@ -9,3 +9,9 @@
 .strip{font-variant-numeric:tabular-nums;margin-bottom:14px}
 #message,#connection{color:var(--accent)}
 @media(max-width:760px){#game{display:block;margin:20px auto}aside{margin:20px 0}.row{flex-wrap:wrap}header{gap:6px}}
+.results:not(:empty){margin-top:16px;padding:14px 16px;border:1px solid var(--accent);border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.results h2{margin:0 0 6px;font:600 22px Georgia,serif}
+.results p{margin:6px 0}
+.results .reward{font-weight:600}
+.results button{margin-left:6px;padding:4px 10px}
+.reason:not(:empty){font-size:14px;line-height:1.45;padding:10px 12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:0 10px 10px 0}

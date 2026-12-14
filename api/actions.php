@@ -14,6 +14,7 @@ serve(function($uid,$input) {
     }
     currentRevision($s,$input);
     if ($s['status']!=='active') reject(409,'Run has ended.',$s);
+    $done=false;
     if ($action==='slide') {
         $board=validateAndApplyMove($s['board'],$s['size'],$tile);
         ensure($board!==null,'Illegal slide.');
@@ -21,11 +22,12 @@ serve(function($uid,$input) {
         query("UPDATE game_sessions SET board=?,moves=moves+1,revision=revision+1,
             started_at=COALESCE(started_at,NOW(3)),ended_at=IF(?,NOW(3),NULL),status=? WHERE id=?",
             json_encode($board),(int)$done,$done?'completed':'active',$id);
-        if ($done && function_exists('award')) award($uid,$id);
     } else {
         ensure(function_exists('spendAssist')&&$tile===0);
         spendAssist($uid,$s,$action,$key);
     }
-    query('INSERT INTO move_events(run_id,action_id,revision,action,tile) VALUES(?,?,?,?,?)',$id,$key,$s['revision']+1,$action,$tile);
-    return snapshot($uid,$id);
+    query('INSERT INTO move_events(run_id,action_id,revision,action,tile,user_id) VALUES(?,?,?,?,?,?)',$id,$key,$s['revision']+1,$action,$tile,$uid);
+    $next=snapshot($uid,$id);
+    if ($done) $next+=onComplete($uid,$next);
+    return $next;
 });

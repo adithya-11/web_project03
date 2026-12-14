@@ -46,8 +46,10 @@ function render(){
 }
 function practice(type,tile,config){
     if(type==='start'||type==='reset'){
-        const initial=type==='reset'?state.initial:generate(config.size,config.tier,crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1).board
-        return {...config,initial,board:initial,moves:0,ms:0,hints:0,previews:0,spent:0,balance:0,status:'active'}
+        // Adaptive needs stored history, so the visit-only copy falls back to Normal and says so.
+        const tier=config.tier==='Adaptive'?'Normal':config.tier
+        const initial=type==='reset'?state.initial:generate(config.size,tier,crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1).board
+        return {...config,tier,adaptive:config.tier==='Adaptive',reason:'Adaptive needs the workshop service; practice copy uses Normal.',initial,board:initial,moves:0,ms:0,hints:0,previews:0,spent:0,balance:0,status:'active'}
     }
     const next={...state}
     if(type==='slide'){
@@ -60,6 +62,44 @@ function practice(type,tile,config){
 }
 function config(){
     return {size:+el('size').value,mode:el('mode').value,tier:el('tier').value}
+}
+// Results panel: everything shown here comes from server responses, and
+// "Saved to rankings" appears only after POST /api/scores.php acknowledges the run.
+async function finish(s){
+    const panel=el('results')
+    panel.replaceChildren()
+    const add=(tag,text,cls)=>{
+        const node=document.createElement(tag)
+        node.textContent=text
+        if(cls)node.className=cls
+        panel.append(node)
+        return node
+    }
+    add('h2','Scene restored')
+    add('p',s.moves+' moves · '+format(s.ms)+' · '+(s.hints+s.previews+s.spent?'assisted':'clean run'))
+    for(const reward of s.rewards||[])add('p',reward.label,'reward '+reward.type)
+    if(s.next)add('p','Next '+s.size+'×'+s.size+' difficulty: '+s.next.tier+'. '+s.next.reason,'next')
+    if(s.story)add('p',s.story,'story')
+    const save=add('p',s.kind==='collab'?'Collaborative runs are not ranked.':'Saving result…','save')
+    if(s.kind==='collab')return
+    const attempt=async()=>{
+        save.textContent='Saving result…'
+        try{
+            const r=await service.saveScore(s.id)
+            save.textContent='Saved to rankings · #'+r.rank+' in '+r.mode+' '+r.size+'×'+r.size+' '+r.tier+(r.assisted?' (assisted)':' (clean)')+' '
+            const link=document.createElement('a')
+            link.href='leaderboard.php?'+new URLSearchParams({mode:r.mode,size:r.size,tier:r.tier,assisted:r.assisted?1:0})
+            link.textContent='View rankings'
+            save.append(link)
+        }catch(e){
+            save.textContent='Not saved: '+e.message+' '
+            const retry=document.createElement('button')
+            retry.textContent='Retry save'
+            retry.onclick=attempt
+            save.append(retry)
+        }
+    }
+    attempt()
 }
 let previewTimer,hintTimer
 async function act(type,tile=0){
@@ -94,6 +134,7 @@ async function act(type,tile=0){
         clearTimeout(hintTimer)
         hint=0
         if(fresh){
+            el('results').replaceChildren()
             clearTimeout(previewTimer)
             preview=false
             theme?.begin()
@@ -106,7 +147,9 @@ async function act(type,tile=0){
         }
         render()
         if(type==='hint'||type==='extra'){
+            const searchStart=performance.now()
             const suggestion=await assist.search(state)
+            if(!local)service.track({type:'hint',label:suggestion.label,ms:Math.round(performance.now()-searchStart),size:state.size})
             hint=suggestion.tile
             el('message').textContent=suggestion.label+' · Slide '+hint
             render()
@@ -117,8 +160,8 @@ async function act(type,tile=0){
             theme?.celebrate(!state.hints&&!state.previews&&!state.spent)
             if(local){
                 results.push(state.mode+' · '+state.moves+' moves · '+format(state.ms))
-                el('results').textContent=results.join(' / ')
-            }
+                el('results').textContent='Visit-only results (not saved): '+results.join(' / ')
+            }else finish(state)
         }
     }catch(e){
         el('message').textContent=e.message
@@ -131,7 +174,8 @@ async function act(type,tile=0){
         if(state){
             el('mode').value=state.mode
             el('size').value=state.size
-            el('tier').value=state.tier
+            el('tier').value=state.adaptive?'Adaptive':state.tier
+            el('reason').textContent=state.adaptive?state.reason+' Playing '+state.tier+'.':''
         }
         busy=false
         for(const id of ['mode','tier','size','shuffle','reset'])el(id).disabled=id==='reset'&&!state

@@ -27,9 +27,25 @@ window.service=(()=>{
             return request(route,body)
         }
     }
+    // Ask the server to rank a completed run. Retrying with a new actionId is safe:
+    // the server keys the result by run ID and returns the stored row.
+    async function saveScore(runId){
+        const body={actionId:id(),runId}
+        try{
+            return await request('scores',body)
+        }catch(e){
+            if(!e.offline)throw e
+            return request('scores',{...body,actionId:id()})
+        }
+    }
+    const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+    // Fire-and-forget client measurement (hint search outcome). Never blocks play.
+    function track(event){
+        request('analytics',{actionId:id(),...event}).catch(()=>{})
+    }
     function preferences(settings){
         const actionId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
         return request('preferences',{actionId,settings})
     }
-    return {send,preferences}
+    return {send,preferences,saveScore,track}
 })()

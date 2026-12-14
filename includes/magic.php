@@ -7,10 +7,10 @@ function limits($s,$uid) {
         'freePreviews'=>max(0,['Easy'=>2,'Normal'=>1,'Hard'=>0][$s['tier']]-$s['previews'])
     ];
 }
+// One Snowflake per eligible individual completion. The ledger's (run_id,action_id)
+// primary key makes a replayed completion fail instead of paying twice.
 function award($uid,$id) {
-    if (!row('SELECT user_id FROM collaboration_members WHERE run_id=?',$id)) {
-        query("INSERT INTO magic_ledger(run_id,action_id,user_id,amount) VALUES(?,'completion',?,1)",$id,$uid);
-    }
+    query("INSERT INTO magic_ledger(run_id,action_id,user_id,amount) VALUES(?,'completion',?,1)",$id,$uid);
 }
 function spendAssist($uid,$s,$action,$key) {
     ensure(in_array($action,['hint','preview','extra','extend'],true));
