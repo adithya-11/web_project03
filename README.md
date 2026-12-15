@@ -8,7 +8,7 @@ A winter image-tile Fifteen Puzzle. Players restore three illustrated scenes (Sn
 |---|---|
 | Codd application | https://codd.cs.gsu.edu/~anuni1/Project03_WinterWorkshop/ |
 | Repository | https://github.com/adithya-11/web_project03 |
-| Team video | _add the unlisted YouTube / Drive link before submitting_ |
+| Team video | https://youtu.be/OJUKd0A6a6U |
 
 Track: Graduate (all six graduate features). Version: 01, Santa's Workshop.
 
