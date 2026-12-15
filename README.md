@@ -171,4 +171,3 @@ Each member uploads their own `.txt` to iCollege by December 14, 2026, 11:59 PM 
 - three.js r187, MIT licence (`assets/vendor/three.LICENSE`), bundled tree-shaken and unmodified.
 - Scene art is drawn in code by the team (`js/theme.js`); music and effects are synthesized with the Web Audio API.
 - Visual direction for the 3D hero was inspired by the browsing style of threeui.com; no code or assets were copied.
-- AI assistance: the proposal was prepared with ChatGPT; parts of the implementation, tests and documentation were drafted with Claude (Anthropic). The team reviewed, ran and is responsible for all of it. Details per change are in `docs/JOURNAL.md`.
